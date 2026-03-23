@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DPIA Training — Heart of Kent Hospice</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #009B8D;
+  --teal-dark: #007A6E;
+  --teal-light: #E0F2F0;
+  --teal-xlight: #F0FAF8;
+  --body: #2D3436;
+  --grey: #636E72;
+  --light: #F8F9FA;
+  --border: #DFE6E9;
+  --green: #27AE60;
+  --green-bg: #E8F5E9;
+  --red: #E74C3C;
+  --red-bg: #FFEBEE;
+  --blue: #2196F3;
+  --blue-bg: #E3F2FD;
+  --orange: #F39C12;
+  --orange-bg: #FFF8E1;
+  --white: #FFFFFF;
+  --shadow: 0 2px 16px rgba(0,0,0,0.07);
+  --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Source Sans 3', sans-serif; background: var(--light); color: var(--body); line-height: 1.6; }
+
+/* Top bar */
+.top-bar { background: var(--teal); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+.top-bar h1 { color: var(--white); font-size: 17px; font-weight: 600; }
+.top-bar span { color: rgba(255,255,255,0.8); font-size: 13px; }
+
+/* Progress */
+.progress-wrap { background: var(--white); border-bottom: 1px solid var(--border); padding: 14px 24px; position: sticky; top: 0; z-index: 50; }
+.progress-row { display: flex; gap: 6px; align-items: center; }
+.progress-dot { width: 32px; height: 6px; border-radius: 3px; background: var(--border); transition: background 0.3s; flex-shrink: 0; }
+.progress-dot.active { background: var(--teal); }
+.progress-dot.done { background: var(--green); }
+.progress-label { font-size: 12px; color: var(--grey); margin-left: 12px; white-space: nowrap; }
+
+/* Container */
+.container { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
+
+/* Slide */
+.slide { display: none; animation: fadeIn 0.4s ease; }
+.slide.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Cards */
+.card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 36px; margin-bottom: 24px; border: 1px solid var(--border); }
+.card h2 { font-size: 26px; font-weight: 700; color: var(--teal-dark); margin-bottom: 8px; }
+.card h3 { font-size: 20px; font-weight: 700; color: var(--body); margin-bottom: 12px; }
+.card .subtitle { font-size: 15px; color: var(--grey); margin-bottom: 24px; line-height: 1.7; }
+.card p, .card li { font-size: 15px; line-height: 1.8; color: var(--body); }
+.card ul { padding-left: 20px; margin: 12px 0; }
+.card li { margin-bottom: 6px; }
+
+/* Info boxes */
+.info-box { border-radius: 8px; padding: 16px 20px; margin: 20px 0; font-size: 14px; line-height: 1.7; }
+.info-box.teal { background: var(--teal-xlight); border-left: 4px solid var(--teal); color: #2C6B63; }
+.info-box.blue { background: var(--blue-bg); border-left: 4px solid var(--blue); color: #1565C0; }
+.info-box.orange { background: var(--orange-bg); border-left: 4px solid var(--orange); color: #E65100; }
+.info-box.green { background: var(--green-bg); border-left: 4px solid var(--green); color: #2E7D32; }
+.info-box strong { font-weight: 700; }
+
+/* Scenario box */
+.scenario { background: linear-gradient(135deg, #E0F2F0, #E3F2FD); border-radius: 10px; padding: 24px; margin: 20px 0; border: 1px solid #B2DFDB; }
+.scenario h4 { font-size: 15px; font-weight: 700; color: var(--teal-dark); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.scenario p { font-size: 14.5px; color: var(--body); line-height: 1.7; }
+
+/* Quiz */
+.quiz-option { display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; border: 2px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+.quiz-option:hover { border-color: var(--teal); background: var(--teal-xlight); }
+.quiz-option.selected { border-color: var(--teal); background: var(--teal-xlight); }
+.quiz-option.correct { border-color: var(--green); background: var(--green-bg); }
+.quiz-option.wrong { border-color: var(--red); background: var(--red-bg); }
+.quiz-option .letter { width: 28px; height: 28px; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: var(--grey); flex-shrink: 0; transition: all 0.2s; }
+.quiz-option.selected .letter { background: var(--teal); color: white; }
+.quiz-option.correct .letter { background: var(--green); color: white; }
+.quiz-option.wrong .letter { background: var(--red); color: white; }
+.quiz-option span { font-size: 14.5px; line-height: 1.5; }
+.quiz-feedback { margin-top: 16px; padding: 16px 20px; border-radius: 8px; font-size: 14px; line-height: 1.7; display: none; }
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct { background: var(--green-bg); border-left: 4px solid var(--green); color: #2E7D32; }
+.quiz-feedback.wrong { background: var(--red-bg); border-left: 4px solid var(--red); color: #C62828; }
+
+/* Practice form mock */
+.mock-field { margin-bottom: 16px; }
+.mock-field label { display: block; font-weight: 600; font-size: 13.5px; color: var(--body); margin-bottom: 4px; }
+.mock-field .mock-hint { font-size: 12px; color: var(--grey); margin-bottom: 6px; }
+.mock-field input, .mock-field textarea, .mock-field select {
+  width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 6px;
+  font-family: inherit; font-size: 13.5px; color: var(--body); background: #FFFDE7;
+}
+.mock-field textarea { min-height: 70px; resize: vertical; }
+.mock-field input:focus, .mock-field textarea:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(0,155,141,0.12); }
+.mock-check { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13.5px; }
+.mock-check input { accent-color: var(--teal); width: 16px; height: 16px; }
+
+/* Buttons */
+.btn-row { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+.btn { padding: 12px 28px; border: none; border-radius: 8px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.btn-primary { background: var(--teal); color: white; box-shadow: 0 4px 12px rgba(0,155,141,0.25); }
+.btn-primary:hover { background: var(--teal-dark); transform: translateY(-1px); }
+.btn-secondary { background: var(--white); color: var(--teal-dark); border: 2px solid var(--teal); }
+.btn-secondary:hover { background: var(--teal-xlight); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* Score */
+.score-circle { width: 140px; height: 140px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 24px auto; font-weight: 900; }
+.score-circle .num { font-size: 48px; line-height: 1; }
+.score-circle .of { font-size: 14px; font-weight: 400; }
+.score-pass { background: var(--green-bg); border: 4px solid var(--green); color: var(--green); }
+.score-fail { background: var(--orange-bg); border: 4px solid var(--orange); color: var(--orange); }
+
+/* Walkthrough image mock */
+.form-preview { background: var(--white); border: 2px solid var(--border); border-radius: 8px; padding: 20px; margin: 16px 0; }
+.form-preview .fp-header { background: var(--teal); color: white; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; margin-bottom: 12px; }
+.form-preview .fp-field { background: #FFFDE7; border: 1px solid #E0E0E0; border-radius: 4px; padding: 8px 12px; margin-bottom: 8px; font-size: 13px; color: var(--grey); }
+.form-preview .fp-check { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 0; }
+.form-preview .fp-check .box { width: 14px; height: 14px; border: 2px solid var(--teal); border-radius: 3px; }
+.form-preview .fp-check .box.ticked { background: var(--teal); position: relative; }
+.form-preview .fp-check .box.ticked::after { content: '✓'; color: white; font-size: 10px; position: absolute; top: -2px; left: 1px; }
+
+/* Highlight pulse */
+.highlight { animation: pulse 1.5s ease infinite; }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(0,155,141,0.3); } 50% { box-shadow: 0 0 0 8px rgba(0,155,141,0); } }
+
+@media (max-width: 600px) {
+  .container { padding: 16px 12px 60px; }
+  .card { padding: 24px 18px; }
+  .btn-row { flex-direction: column; }
+  .btn { width: 100%; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>DPIA Training</h1>
+  <span>Heart of Kent Hospice</span>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-row" id="progressDots"></div>
+</div>
+
+<div class="container" id="slideContainer">
+
+<!-- ==================== SLIDE 0: Welcome ==================== -->
+<div class="slide active" data-slide="0">
+  <div class="card">
+    <h2>Welcome to DPIA Training</h2>
+    <p class="subtitle">This short training will teach you what a DPIA is, why it matters, and how to complete the Heart of Kent Hospice DPIA form. It takes about 15 minutes.</p>
+
+    <div class="info-box teal"><strong>What you'll learn:</strong><br>
+      1. What a DPIA is and when you need one<br>
+      2. A walkthrough of each section of the form<br>
+      3. Practice filling in a DPIA using a realistic scenario<br>
+      4. A short quiz to check your understanding
+    </div>
+
+    <p>No prior data protection knowledge is needed. Let's get started.</p>
+    <div class="btn-row"><button class="btn btn-primary" onclick="goTo(1)">Start Training →</button></div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 1: What is a DPIA? ==================== -->
+<div class="slide" data-slide="1">
+  <div class="card">
+    <h2>What is a DPIA?</h2>
+    <p class="subtitle">DPIA stands for <strong>Data Protection Impact Assessment</strong>. It is a simple process to help you think through how personal data will be used in a project, and to spot any risks before you start.</p>
+
+    <div class="info-box teal"><strong>Think of it like a risk assessment</strong> — but instead of assessing risks to physical safety, you are assessing risks to people's personal information.</div>
+
+    <p>A DPIA asks you to consider:</p>
+    <ul>
+      <li><strong>What</strong> personal data are you using?</li>
+      <li><strong>Why</strong> are you using it?</li>
+      <li><strong>Who</strong> has access to it?</li>
+      <li><strong>What could go wrong</strong> — and how will you prevent it?</li>
+    </ul>
+
+    <div class="info-box orange"><strong>It's a legal requirement.</strong> Under UK GDPR, you must do a DPIA whenever processing personal data is likely to be high risk — for example, when using health data, data about vulnerable people, or new technology. Getting it wrong can lead to fines of up to £8.7 million.</div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(0)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(2)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 2: When do I need one? ==================== -->
+<div class="slide" data-slide="2">
+  <div class="card">
+    <h2>When Do I Need a DPIA?</h2>
+    <p class="subtitle">You need a DPIA whenever you are starting something new (or changing something existing) that involves personal data. Common triggers at the hospice include:</p>
+
+    <ul>
+      <li>Using a <strong>new system or app</strong> that stores patient, staff or volunteer data</li>
+      <li>Sharing personal data with a <strong>new third party</strong></li>
+      <li>Starting a <strong>new service</strong> that involves collecting personal information</li>
+      <li>Using personal data in a <strong>different way</strong> than originally intended</li>
+      <li>Giving <strong>new people access</strong> to existing data (e.g. volunteers accessing a clinical system)</li>
+    </ul>
+
+    <div class="info-box blue"><strong>Not sure?</strong> When in doubt, start the DPIA form — Step 2 has a screening checklist that will tell you if a full DPIA is required. You can also ask the Head of Information Governance or the DPO.</div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(1)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(3)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 3: Quiz 1 ==================== -->
+<div class="slide" data-slide="3">
+  <div class="card">
+    <h3>Quick Check</h3>
+    <p style="margin-bottom:16px"><strong>Your team wants to start using a new app to share patient updates with volunteers. Do you need a DPIA?</strong></p>
+
+    <div class="quiz-option" onclick="checkQuiz(this, true, 'q1')"><div class="letter">A</div><span>Yes — this involves patient data, a new system, and giving access to volunteers</span></div>
+    <div class="quiz-option" onclick="checkQuiz(this, false, 'q1')"><div class="letter">B</div><span>No — it's just an app, not a big IT project</span></div>
+    <div class="quiz-option" onclick="checkQuiz(this, false, 'q1')"><div class="letter">C</div><span>Only if more than 100 patients are affected</span></div>
+
+    <div class="quiz-feedback correct" id="q1-correct">That's right. Any new system handling patient data — especially when volunteers are given access — needs a DPIA. It doesn't matter how small the project seems.</div>
+    <div class="quiz-feedback wrong" id="q1-wrong">Not quite. Whenever you introduce a new system that handles patient data and give new people access, a DPIA is needed — regardless of size. The answer is <strong>A</strong>.</div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(2)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(4)" id="q1-next" disabled>Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 4: Form walkthrough intro ==================== -->
+<div class="slide" data-slide="4">
+  <div class="card">
+    <h2>The DPIA Form — Overview</h2>
+    <p class="subtitle">The hospice DPIA form has <strong>16 steps</strong>. That might sound like a lot, but most steps are simple tick boxes or short answers. Here's a quick overview:</p>
+
+    <table style="width:100%;border-collapse:collapse;font-size:14px;margin:16px 0;">
+      <tr style="background:var(--teal);color:white;"><th style="padding:8px 12px;text-align:left;">Steps</th><th style="padding:8px 12px;text-align:left;">What you do</th><th style="padding:8px 12px;text-align:left;">Difficulty</th></tr>
+      <tr style="background:var(--teal-xlight);"><td style="padding:8px 12px;"><strong>1–3</strong></td><td style="padding:8px 12px;">Project name, screening, overview</td><td style="padding:8px 12px;">Easy</td></tr>
+      <tr><td style="padding:8px 12px;"><strong>4–5</strong></td><td style="padding:8px 12px;">What data, whose data, what systems</td><td style="padding:8px 12px;">Easy</td></tr>
+      <tr style="background:var(--teal-xlight);"><td style="padding:8px 12px;"><strong>6</strong></td><td style="padding:8px 12px;">Lawful basis — pick from a list</td><td style="padding:8px 12px;">Guided</td></tr>
+      <tr><td style="padding:8px 12px;"><strong>7–8</strong></td><td style="padding:8px 12px;">Why it's necessary, data flow</td><td style="padding:8px 12px;">Easy</td></tr>
+      <tr style="background:var(--teal-xlight);"><td style="padding:8px 12px;"><strong>9</strong></td><td style="padding:8px 12px;">Security — auto-fills from Step 5</td><td style="padding:8px 12px;">Mostly automatic</td></tr>
+      <tr><td style="padding:8px 12px;"><strong>10–14</strong></td><td style="padding:8px 12px;">Processors, transparency, retention, consultation, principles check</td><td style="padding:8px 12px;">Guided</td></tr>
+      <tr style="background:var(--teal-xlight);"><td style="padding:8px 12px;"><strong>15</strong></td><td style="padding:8px 12px;">Risk assessment</td><td style="padding:8px 12px;">Takes thought</td></tr>
+      <tr><td style="padding:8px 12px;"><strong>16</strong></td><td style="padding:8px 12px;">Download and email to IG</td><td style="padding:8px 12px;">Easy</td></tr>
+    </table>
+
+    <div class="info-box green"><strong>Helpful features built into the form:</strong><br>
+      • Green guidance boxes explain what to write in each section<br>
+      • Selecting hospice devices auto-fills security controls for you<br>
+      • Selecting BYOD auto-fills mobile device security details<br>
+      • Every tick-box list has an "Other" option for free text<br>
+      • A progress bar tracks how much you've completed
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(3)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(5)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 5: Key sections deep dive ==================== -->
+<div class="slide" data-slide="5">
+  <div class="card">
+    <h2>The Sections That Need Most Thought</h2>
+    <p class="subtitle">Most of the form is straightforward. Here are the three sections where staff tend to need the most help:</p>
+
+    <h3 style="margin-top:20px;">1. Lawful Basis (Step 6)</h3>
+    <p>You need to pick <strong>one legal reason</strong> for using the data. At the hospice, the most common ones are:</p>
+    <div class="info-box teal">
+      <strong>For patient care:</strong> Public Task + Health/Social Care<br>
+      <strong>For employment matters:</strong> Legal Obligation or Legitimate Interests<br>
+      <strong>For fundraising/marketing:</strong> Consent or Legitimate Interests<br><br>
+      If you're unsure, pick the closest option — the IG team will check it when they review your DPIA.
+    </div>
+
+    <h3 style="margin-top:24px;">2. Risk Assessment (Step 15)</h3>
+    <p>Think about <strong>what could go wrong for the people whose data you are using</strong>. Not what could go wrong for the hospice — what could go wrong for <em>them</em>.</p>
+    <div class="info-box blue">
+      <strong>Common risks to think about:</strong><br>
+      • Someone who shouldn't see the data gets access<br>
+      • Data is lost or accidentally deleted<br>
+      • Wrong information is recorded about someone<br>
+      • Data isn't deleted when it should be<br>
+      • Someone's access isn't removed when they leave
+    </div>
+
+    <h3 style="margin-top:24px;">3. Data Flow (Step 8)</h3>
+    <p>Just write out the journey of the data, step by step. For example:</p>
+    <div class="info-box green">
+      1. Volunteer speaks with patient →<br>
+      2. Volunteer types a brief update into Teams →<br>
+      3. Clinical staff read the update →<br>
+      4. If relevant, a clinician adds it to iCare →<br>
+      5. Teams message is automatically deleted after 6 months
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(4)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(6)">Next: Practice Scenario →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 6: Practice scenario intro ==================== -->
+<div class="slide" data-slide="6">
+  <div class="card">
+    <h2>Practice Scenario</h2>
+    <p class="subtitle">Let's practise filling in key parts of a DPIA using a made-up scenario. There are no wrong answers here — it's just to help you get comfortable with the form.</p>
+
+    <div class="scenario">
+      <h4>Scenario</h4>
+      <p>The <strong>Bereavement Support Team</strong> wants to start using a <strong>shared Microsoft Excel spreadsheet</strong> stored on SharePoint to track which bereaved family members have been contacted and what support has been offered. The spreadsheet will include the family member's name, phone number, relationship to the patient, dates of contact, and brief notes. It will be accessed by three bereavement support workers using hospice laptops. The spreadsheet will be reviewed and cleared every 12 months.</p>
+    </div>
+
+    <p>On the next few screens, you'll practise answering some of the key DPIA questions for this scenario.</p>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(5)">← Back</button>
+      <button class="btn btn-primary" onclick="goTo(7)">Start Practice →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 7: Practice - Project details ==================== -->
+<div class="slide" data-slide="7">
+  <div class="card">
+    <h3>Practice: Project Details & Overview</h3>
+    <div class="scenario"><h4>Reminder</h4><p>Bereavement Support Team — shared Excel spreadsheet on SharePoint to track family contact and support.</p></div>
+
+    <div class="mock-field">
+      <label>Project name</label>
+      <input type="text" id="prac_name" placeholder="Try writing a short title...">
+    </div>
+    <div class="mock-field">
+      <label>Project overview</label>
+      <div class="mock-hint">Describe what's happening and why, in plain English.</div>
+      <textarea id="prac_overview" placeholder="Try describing this project in 2-3 sentences..."></textarea>
+    </div>
+
+    <div class="info-box green" id="prac1_reveal" style="display:none">
+      <strong>Example answers:</strong><br><br>
+      <strong>Title:</strong> Use of SharePoint spreadsheet for Bereavement Support contact tracking<br><br>
+      <strong>Overview:</strong> The Bereavement Support Team wishes to use a shared Excel spreadsheet on SharePoint to record which bereaved family members have been contacted and what support has been offered. The spreadsheet will be accessed by three bereavement support workers using hospice laptops and will be reviewed and cleared annually.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(6)">← Back</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('prac1_reveal').style.display='block'">Show Example Answer</button>
+      <button class="btn btn-primary" onclick="goTo(8)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 8: Practice - Data & Screening ==================== -->
+<div class="slide" data-slide="8">
+  <div class="card">
+    <h3>Practice: Personal Data & Screening</h3>
+    <div class="scenario"><h4>Reminder</h4><p>Spreadsheet includes: family member's name, phone number, relationship to patient, dates of contact, brief notes about support offered.</p></div>
+
+    <div class="mock-field">
+      <label>What categories of personal data are involved?</label>
+      <textarea id="prac_data" placeholder="List the types of personal data..."></textarea>
+    </div>
+
+    <div class="mock-field">
+      <label>Does this involve special category data?</label>
+      <div class="mock-hint">Tick any that apply:</div>
+      <label class="mock-check"><input type="checkbox"> Health data</label>
+      <label class="mock-check"><input type="checkbox"> Religious or philosophical beliefs</label>
+      <label class="mock-check"><input type="checkbox"> None of the above</label>
+    </div>
+
+    <div class="info-box green" id="prac2_reveal" style="display:none">
+      <strong>Example answer:</strong><br><br>
+      <strong>Data categories:</strong> Name, phone number, relationship to deceased patient, dates of contact, brief notes on support offered.<br><br>
+      <strong>Special category?</strong> Potentially — the brief notes could include references to emotional wellbeing or bereavement which could be considered health data. It's safer to tick <strong>Health data</strong> and let the IG team advise. When in doubt, tick it.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(7)">← Back</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('prac2_reveal').style.display='block'">Show Example Answer</button>
+      <button class="btn btn-primary" onclick="goTo(9)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 9: Practice - Risk ==================== -->
+<div class="slide" data-slide="9">
+  <div class="card">
+    <h3>Practice: Risk Assessment</h3>
+    <div class="scenario"><h4>Reminder</h4><p>Three bereavement workers accessing a shared spreadsheet on SharePoint via hospice laptops. Contains names, phone numbers, and notes about bereaved families.</p></div>
+
+    <p style="margin-bottom:16px">Try to think of <strong>two risks to the individuals</strong> whose data is in the spreadsheet. What could go wrong for <em>them</em>?</p>
+
+    <div class="mock-field">
+      <label>Risk 1</label>
+      <textarea id="prac_risk1" placeholder="What could go wrong?"></textarea>
+    </div>
+    <div class="mock-field">
+      <label>Risk 2</label>
+      <textarea id="prac_risk2" placeholder="What else could go wrong?"></textarea>
+    </div>
+
+    <div class="info-box green" id="prac3_reveal" style="display:none">
+      <strong>Example risks:</strong><br><br>
+      <strong>Risk 1:</strong> Other staff who shouldn't see the data could access the SharePoint folder if permissions aren't set correctly — leading to unnecessary disclosure of sensitive bereavement information.<br><br>
+      <strong>Risk 2:</strong> A bereavement worker leaves the team but their access to the spreadsheet isn't removed promptly, meaning they could still view family members' personal details.<br><br>
+      <strong>Other good answers:</strong> Data not deleted after 12 months; inaccurate notes recorded; spreadsheet accidentally shared externally.
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(8)">← Back</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('prac3_reveal').style.display='block'">Show Example Answer</button>
+      <button class="btn btn-primary" onclick="goTo(10)">Next: Final Quiz →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 10: Quiz 2 ==================== -->
+<div class="slide" data-slide="10">
+  <div class="card">
+    <h3>Quiz: Question 1 of 5</h3>
+    <p style="margin-bottom:16px"><strong>What does DPIA stand for?</strong></p>
+    <div class="quiz-option" onclick="checkQuiz(this, false, 'q2')"><div class="letter">A</div><span>Data Privacy Internal Audit</span></div>
+    <div class="quiz-option" onclick="checkQuiz(this, true, 'q2')"><div class="letter">B</div><span>Data Protection Impact Assessment</span></div>
+    <div class="quiz-option" onclick="checkQuiz(this, false, 'q2')"><div class="letter">C</div><span>Digital Processing Information Analysis</span></div>
+    <div class="quiz-feedback correct" id="q2-correct">Correct — Data Protection Impact Assessment.</div>
+    <div class="quiz-feedback wrong" id="q2-wrong">The answer is <strong>B — Data Protection Impact Assessment</strong>.</div>
+    <div class="btn-row"><button class="btn btn-secondary" onclick="goTo(9)">← Back</button><button class="btn btn-primary" onclick="goTo(11)" id="q2-next" disabled>Next →</button></div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 11: Quiz 3 ==================== -->
+<div class="slide" data-slide="11">
+  <div class="card">
+    <h3>Quiz: Question 2 of 5</h3>
+    <p style="margin-bottom:16px"><strong>When you select "Hospice laptop" in the DPIA form, what happens?</strong></p>
+    <div class="quiz-option" onclick="checkQuiz(this, false, 'q3')"><div class="letter">A</div><span>Nothing — you have to fill in all security controls manually</span></div>
+    <div class="quiz-option" onclick="checkQuiz(this, true, 'q3')"><div class="letter">B</div><span>The standard HOKH security controls are automatically ticked in Step 9</span></div>
+    <div class="quiz-option" onclick="checkQuiz(this, false, 'q3')"><div class="letter">C</div><span>The form skips the security section entirely</span></div>
+    <div class="quiz-feedback correct" id="q3-correct">That's right. The form auto-fills standard security controls like MFA, encryption, and access controls when you select hospice devices — saving you time.</div>
+    <div class="quiz-feedback wrong" id="q3-wrong">The answer is <strong>B</strong>. The form automatically ticks the standard HOKH security controls when you select hospice devices, so you don't have to do it manually.</div>
+    <div class="btn-row"><button class="btn btn-secondary" onclick="goTo(10)">← Back</button><button class="btn btn-primary" onclick="goTo(12)" id="q3-next" disabled>Next →</button></div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 12: Quiz 4 ==================== -->
+<div class="slide" data-slide="12">
+  <div class="card">
+    <h3>Quiz: Question 3 of 5</h3>
+    <p style="margin-bottom:16px"><strong>In the risk assessment, whose risks should you be thinking about?</strong></p>
+    <div class="quiz-option" onclick="checkQuiz(this, false, 'q4')"><div class="letter">A</div><span>Risks to the hospice's reputation</span></div>
+    <div class="quiz-option" onclick="checkQuiz(this, false, 'q4')"><div class="letter">B</div><span>Risks to the IT systems</span></div>
+    <div class="quiz-option" onclick="checkQuiz(this, true, 'q4')"><div class="letter">C</div><span>Risks to the individuals whose personal data is being used</span></div>
+    <div class="quiz-feedback correct" id="q4-correct">Exactly. A DPIA focuses on risks to the people whose data you are processing — patients, families, staff — not risks to the organisation itself.</div>
+    <div class="quiz-feedback wrong" id="q4-wrong">The answer is <strong>C</strong>. A DPIA assesses risks to the <em>individuals</em> whose data is being used, not risks to the organisation or its systems.</div>
+    <div class="btn-row"><button class="btn btn-secondary" onclick="goTo(11)">← Back</button><button class="btn btn-primary" onclick="goTo(13)" id="q4-next" disabled>Next →</button></div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 13: Quiz 5 ==================== -->
+<div class="slide" data-slide="13">
+  <div class="card">
+    <h3>Quiz: Question 4 of 5</h3>
+    <p style="margin-bottom:16px"><strong>Which lawful basis would you most likely use for processing patient data to support their care?</strong></p>
+    <div class="quiz-option" onclick="checkQuiz(this, false, 'q5')"><div class="letter">A</div><span>Consent</span></div>
+    <div class="quiz-option" onclick="checkQuiz(this, true, 'q5')"><div class="letter">B</div><span>Public Task</span></div>
+    <div class="quiz-option" onclick="checkQuiz(this, false, 'q5')"><div class="letter">C</div><span>Legitimate Interests</span></div>
+    <div class="quiz-feedback correct" id="q5-correct">Correct. For patient care at the hospice, Public Task (Article 6(1)(e)) is the standard lawful basis, usually combined with the Health/Social Care condition (Article 9(2)(h)) for special category data.</div>
+    <div class="quiz-feedback wrong" id="q5-wrong">The answer is <strong>B — Public Task</strong>. For direct patient care at the hospice, we rely on Public Task rather than consent, because care shouldn't depend on whether someone ticks a consent box.</div>
+    <div class="btn-row"><button class="btn btn-secondary" onclick="goTo(12)">← Back</button><button class="btn btn-primary" onclick="goTo(14)" id="q5-next" disabled>Next →</button></div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 14: Quiz 6 ==================== -->
+<div class="slide" data-slide="14">
+  <div class="card">
+    <h3>Quiz: Question 5 of 5</h3>
+    <p style="margin-bottom:16px"><strong>Once you've completed the DPIA form, what do you do?</strong></p>
+    <div class="quiz-option" onclick="checkQuiz(this, false, 'q6')"><div class="letter">A</div><span>Save it to your desktop and forget about it</span></div>
+    <div class="quiz-option" onclick="checkQuiz(this, false, 'q6')"><div class="letter">B</div><span>Print it and file it in a cabinet</span></div>
+    <div class="quiz-option" onclick="checkQuiz(this, true, 'q6')"><div class="letter">C</div><span>Download it and email it to infogovernance@hokh.co.uk</span></div>
+    <div class="quiz-feedback correct" id="q6-correct">That's right. Download the completed DPIA and email it to <strong>infogovernance@hokh.co.uk</strong> for review by the IG team and DPO sign-off.</div>
+    <div class="quiz-feedback wrong" id="q6-wrong">The answer is <strong>C</strong>. You download the completed form and email it to <strong>infogovernance@hokh.co.uk</strong> so the IG team and DPO can review and sign it off.</div>
+    <div class="btn-row"><button class="btn btn-secondary" onclick="goTo(13)">← Back</button><button class="btn btn-primary" onclick="goTo(15)" id="q6-next" disabled>Next →</button></div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 15: Results ==================== -->
+<div class="slide" data-slide="15">
+  <div class="card" style="text-align:center;">
+    <h2>Training Complete</h2>
+    <div id="scoreCircle" class="score-circle score-pass"><span class="num" id="scoreNum">0</span><span class="of">out of 6</span></div>
+    <p id="scoreMsg" style="font-size:16px;margin:16px 0;"></p>
+
+    <div class="info-box teal" style="text-align:left;">
+      <strong>Key things to remember:</strong><br><br>
+      1. Do a DPIA <strong>before</strong> you start any new processing of personal data<br>
+      2. The form guides you — just follow the steps and read the green boxes<br>
+      3. Selecting hospice devices <strong>auto-fills</strong> your security controls<br>
+      4. Focus risk assessment on <strong>risks to individuals</strong>, not the hospice<br>
+      5. When finished, download and email to <strong>infogovernance@hokh.co.uk</strong><br>
+      6. If in doubt about anything, <strong>ask the IG team</strong> — they're here to help
+    </div>
+
+    <div style="margin:28px 0;text-align:left;">
+      <label style="font-weight:600;font-size:14.5px;display:block;margin-bottom:6px;">Enter your full name to generate your certificate:</label>
+      <input type="text" id="certName" placeholder="e.g. Jane Smith" style="width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:6px;font-family:inherit;font-size:14px;">
+    </div>
+
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-primary" onclick="generateCertificate()">Generate Certificate</button>
+      <button class="btn btn-secondary" onclick="goTo(0)">Restart Training</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+const TOTAL_SLIDES = 16;
+let quizScore = 0;
+let answeredQuizzes = new Set();
+
+// Build progress dots
+const dotsEl = document.getElementById('progressDots');
+for (let i = 0; i < TOTAL_SLIDES; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'progress-dot';
+  dot.id = 'dot-' + i;
+  dotsEl.appendChild(dot);
+}
+const label = document.createElement('span');
+label.className = 'progress-label';
+label.id = 'progressLabel';
+label.textContent = '1 / ' + TOTAL_SLIDES;
+dotsEl.appendChild(label);
+
+function goTo(n) {
+  document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+  document.querySelector(`[data-slide="${n}"]`).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Update dots
+  for (let i = 0; i < TOTAL_SLIDES; i++) {
+    const dot = document.getElementById('dot-' + i);
+    dot.className = 'progress-dot';
+    if (i < n) dot.classList.add('done');
+    if (i === n) dot.classList.add('active');
+  }
+  document.getElementById('progressLabel').textContent = (n + 1) + ' / ' + TOTAL_SLIDES;
+
+  // Score on final slide
+  if (n === 15) {
+    document.getElementById('scoreNum').textContent = quizScore;
+    const circle = document.getElementById('scoreCircle');
+    const msg = document.getElementById('scoreMsg');
+    if (quizScore >= 4) {
+      circle.className = 'score-circle score-pass';
+      msg.innerHTML = '<strong>Well done!</strong> You have a good understanding of DPIAs. You are ready to complete the form.';
+    } else {
+      circle.className = 'score-circle score-fail';
+      msg.innerHTML = 'You might benefit from reviewing the training again before completing a DPIA. Don\'t worry — the IG team is always available to help.';
+    }
+  }
+}
+
+function checkQuiz(option, isCorrect, quizId) {
+  if (answeredQuizzes.has(quizId)) return;
+  answeredQuizzes.add(quizId);
+
+  // Mark selected
+  option.classList.add('selected');
+
+  if (isCorrect) {
+    option.classList.add('correct');
+    document.getElementById(quizId + '-correct').classList.add('show');
+    quizScore++;
+  } else {
+    option.classList.add('wrong');
+    document.getElementById(quizId + '-wrong').classList.add('show');
+    // Show correct answer
+    const parent = option.parentElement;
+    parent.querySelectorAll('.quiz-option').forEach(o => {
+      if (o !== option && o.onclick.toString().includes('true')) {
+        o.classList.add('correct');
+      }
+    });
+  }
+
+  // Enable next button
+  document.getElementById(quizId + '-next').disabled = false;
+}
+
+// Init
+goTo(0);
+
+// Generate printable certificate
+function generateCertificate() {
+  const name = document.getElementById('certName').value.trim();
+  if (!name) {
+    document.getElementById('certName').style.borderColor = '#E74C3C';
+    document.getElementById('certName').focus();
+    return;
+  }
+
+  const today = new Date();
+  const dateStr = today.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const score = quizScore;
+
+  const certWindow = window.open('', '_blank');
+  certWindow.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DPIA Training Certificate</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+@page { size: landscape; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 297mm; height: 210mm; font-family: 'Source Sans 3', sans-serif; display: flex; align-items: center; justify-content: center; background: #F0FAF8; }
+.cert {
+  width: 270mm; height: 190mm; background: white; position: relative; overflow: hidden;
+  border: 3px solid #009B8D; box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+}
+.cert::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 8px;
+  background: linear-gradient(90deg, #009B8D, #007A6E, #009B8D);
+}
+.cert::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 8px;
+  background: linear-gradient(90deg, #009B8D, #007A6E, #009B8D);
+}
+.inner-border {
+  position: absolute; top: 16px; left: 16px; right: 16px; bottom: 16px;
+  border: 1.5px solid #B2DFDB; border-radius: 4px;
+}
+.content { position: relative; z-index: 1; text-align: center; padding: 36px 60px; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+.org { font-size: 14px; font-weight: 600; color: #009B8D; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px; }
+.title { font-family: 'Playfair Display', serif; font-size: 38px; color: #007A6E; margin-bottom: 6px; }
+.subtitle { font-size: 15px; color: #636E72; margin-bottom: 32px; }
+.label { font-size: 13px; color: #636E72; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+.name { font-family: 'Playfair Display', serif; font-size: 34px; color: #2D3436; margin-bottom: 6px; padding-bottom: 8px; border-bottom: 2px solid #B2DFDB; display: inline-block; }
+.course { font-size: 16px; color: #2D3436; margin-top: 20px; margin-bottom: 4px; }
+.course strong { color: #007A6E; }
+.score-line { font-size: 14px; color: #636E72; margin-bottom: 28px; }
+.footer-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: auto; padding-top: 20px; }
+.footer-col { text-align: center; }
+.footer-col .line { width: 180px; border-top: 1px solid #B2DFDB; margin: 0 auto 4px; }
+.footer-col .footer-label { font-size: 11px; color: #636E72; }
+.date-box { font-size: 14px; color: #2D3436; }
+.date-box strong { display: block; font-size: 11px; color: #636E72; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+.corner-tl, .corner-tr, .corner-bl, .corner-br { position: absolute; width: 40px; height: 40px; }
+.corner-tl { top: 24px; left: 24px; border-top: 3px solid #009B8D; border-left: 3px solid #009B8D; }
+.corner-tr { top: 24px; right: 24px; border-top: 3px solid #009B8D; border-right: 3px solid #009B8D; }
+.corner-bl { bottom: 24px; left: 24px; border-bottom: 3px solid #009B8D; border-left: 3px solid #009B8D; }
+.corner-br { bottom: 24px; right: 24px; border-bottom: 3px solid #009B8D; border-right: 3px solid #009B8D; }
+@media print {
+  body { background: white; }
+  .cert { border: 3px solid #009B8D; box-shadow: none; }
+  .no-print { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="cert">
+  <div class="inner-border"></div>
+  <div class="corner-tl"></div><div class="corner-tr"></div><div class="corner-bl"></div><div class="corner-br"></div>
+  <div class="content">
+    <div class="org">Heart of Kent Hospice</div>
+    <div class="title">Certificate of Completion</div>
+    <div class="subtitle">Information Governance Training</div>
+    <div class="label">This is to certify that</div>
+    <div class="name">${name}</div>
+    <div class="course">has successfully completed<br><strong>Data Protection Impact Assessment (DPIA) Training</strong></div>
+    <div class="score-line">Quiz score: ${score} out of 6</div>
+    <div class="footer-row">
+      <div class="footer-col">
+        <div class="line"></div>
+        <div class="footer-label">Head of Information Governance</div>
+      </div>
+      <div class="date-box">
+        <strong>Date</strong>
+        ${dateStr}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="no-print" style="text-align:center;margin-top:20px;font-family:'Source Sans 3',sans-serif;">
+  <button onclick="window.print()" style="padding:12px 32px;background:#009B8D;color:white;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;">Print / Save as PDF</button>
+</div>
+</body>
+</html>`);
+  certWindow.document.close();
+}
+</script>
+</body>
+</html>
